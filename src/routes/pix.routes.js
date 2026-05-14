@@ -33,16 +33,80 @@ routes.post("/create", async (req, res) => {
       return res.status(400).json(data);
     }
 
+    const verifyPixStatus = async (qrCodeId) => {
+      try {
+        const response = await fetch(
+          `https://api.mercadopago.com/v1/payments/${qrCodeId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${process.env.MP_ACCESS_TOKEN}`,
+              "Content-Type": "application/json",
+            },
+          },
+        );
+
+        if (!response.ok) {
+          throw new Error("Erro ao consultar status do Pix");
+        }
+
+        const data = await response.json();
+
+        console.log("Status do Pix:", data.status);
+        return data;
+      } catch (err) {
+        console.error("Erro ao verificar status do Pix:", err.message);
+      }
+    };
+    const statusPix = await verifyPixStatus(data.id);
+
     // ✅ SUCESSO
     res.json({
       id: data.id,
       qr_code: data.point_of_interaction.transaction_data.qr_code,
       qr_code_base64: data.point_of_interaction.transaction_data.qr_code_base64,
       valorTotal: amount,
+      statusPix: statusPix.status,
     });
   } catch (err) {
     console.error("Erro real:", err);
     res.status(500).json({ error: "Erro ao gerar Pix" });
+  }
+});
+
+routes.put("/updateStatusPix", async (req, res) => {
+  try {
+    const data = req.body;
+    const verifyPixStatus = async (qrCodeId) => {
+      try {
+        const response = await fetch(
+          `https://api.mercadopago.com/v1/payments/${qrCodeId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${process.env.MP_ACCESS_TOKEN}`,
+              "Content-Type": "application/json",
+            },
+          },
+        );
+
+        if (!response.ok) {
+          throw new Error("Erro ao consultar status do Pix");
+        }
+
+        const data = await response.json();
+
+        console.log("Status do Pix:", data.status);
+        return data;
+      } catch (err) {
+        console.error("Erro ao verificar status do Pix:", err.message);
+      }
+    };
+    const statusPix = await verifyPixStatus(data.id);
+
+    res.json({
+      status: statusPix.status,
+    });
+  } catch (error) {
+    res.status(500).json({ error: "Erro ao verificar status do Pix" });
   }
 });
 

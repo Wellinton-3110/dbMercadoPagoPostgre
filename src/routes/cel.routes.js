@@ -5,7 +5,13 @@ const route = Router();
 const prisma = new PrismaClient();
 
 route.get("/celulares", async (req, res) => {
-  const response = await prisma.celulares.findMany();
+  const response = await prisma.celulares.findMany({
+    where: {
+      estoque: {
+        gt: 0,
+      },
+    },
+  });
   res.json(response);
 });
 

@@ -4,6 +4,8 @@ import cors from "cors";
 import pixRoutes from "./routes/pix.routes.js";
 import dbRoutes from "./routes/db.routes.js";
 import celRoutes from "../src/routes/cel.routes.js";
+import compraPixRoutes from "../src/routes/services/compra.js";
+import pedidoRoutes from "../src/routes/services/pedido.js";
 
 const app = express();
 
@@ -21,5 +23,7 @@ app.get("/", (req, res) => {
 app.use("/pix", pixRoutes);
 app.use("/db", dbRoutes);
 app.use("/dbProdutos", celRoutes);
+app.use(compraPixRoutes);
+app.use(pedidoRoutes);
 
 export default app;

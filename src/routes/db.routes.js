@@ -6,7 +6,16 @@ const prisma = new PrismaClient();
 
 router.get("/pagadores", async (req, res) => {
   try {
-    const pagadores = await prisma.pagador.findMany();
+    const pagadores = await prisma.pagador.findMany({
+      include: {
+        compras: {
+          include: {
+            compras_carrinho: true,
+          },
+        },
+      },
+    });
+
     return res.json(pagadores);
   } catch (error) {
     console.error(error);
@@ -14,24 +23,24 @@ router.get("/pagadores", async (req, res) => {
   }
 });
 
-// router.post("/pagadores", async (req, res) => {
-//   try {
-//     const { nome, email, cpf, numero, senha } = req.body;
-//     const novopagador = await prisma.pagador.create({
-//       data: {
-//         nome,
-//         email,
-//         cpf,
-//         numero,
-//         senha,
-//       },
-//     });
-//     return res.status(201).json(novopagador);
-//   } catch (error) {
-//     console.error(error);
-//     return res.status(400).json({ error: "erro ao cadastrar comprador" });
-//   }
-// });
+router.post("/pagadores", async (req, res) => {
+  try {
+    const { nome, email, cpf, numero, senha } = req.body;
+    const novopagador = await prisma.pagador.create({
+      data: {
+        nome,
+        email,
+        cpf,
+        numero,
+        senha,
+      },
+    });
+    return res.status(201).json(novopagador);
+  } catch (error) {
+    console.error(error);
+    return res.status(400).json({ error: "erro ao cadastrar comprador" });
+  }
+});
 
 router.post("/pagadores", async (req, res) => {
   try {
